@@ -31,8 +31,24 @@
     /* NOVO: disclaimer discreto no rodapé */
     .disclaimer-rodape { max-width: 640px; margin: 24px auto 10px; padding: 0 16px; font-size: 11px; line-height: 1.5; color: #999; text-align: center; }
 
+    .depoimentos-carrossel { margin: 28px auto; padding: 0 16px; max-width: 680px; text-align: center; }
+    .depoimentos-carrossel-titulo { margin: 0 0 18px; font-family: 'Bebas Neue', sans-serif; font-size: clamp(26px, 7vw, 38px); line-height: 1.1; color: #222; }
+    .depoimentos-carrossel-area { position: relative; overflow: hidden; max-width: 520px; margin: 0 auto; border-radius: 14px; background: #fff; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.14); }
+    .depoimentos-carrossel-trilho { display: flex; transition: transform 0.45s ease; }
+    .depoimentos-carrossel-slide { flex: 0 0 100%; min-width: 0; }
+    .depoimentos-carrossel-slide img { display: block; width: 100%; height: auto; max-height: 620px; object-fit: contain; }
+    .depoimentos-carrossel-btn { position: absolute; z-index: 1; top: 50%; display: grid; width: 40px; height: 40px; place-items: center; transform: translateY(-50%); border: 0; border-radius: 50%; background: rgba(25, 25, 25, 0.72); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+    .depoimentos-carrossel-btn.proximo { right: 10px; }
+    .depoimentos-carrossel-btn.anterior { left: 10px; }
+    .depoimentos-carrossel-pontos { display: flex; justify-content: center; gap: 9px; margin-top: 14px; }
+    .depoimentos-carrossel-ponto { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: #c8c8c8; cursor: pointer; }
+    .depoimentos-carrossel-ponto[aria-current="true"] { background: #2e9e5b; }
+
     @keyframes flutuar { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-12px) rotate(1deg); } }
-    @media (prefers-reduced-motion: reduce) { .imagem-flutuante { animation: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .imagem-flutuante { animation: none; }
+      .depoimentos-carrossel-trilho { transition: none; }
+    }
   </style>
   <title>200 receitas de copão Gourmet</title>
   <meta name="author" content="Lovable" />
@@ -104,6 +120,30 @@
     <section class="cta-section">
       <a href="https://pay.wiapy.com/k7-Nu3sKMwZ" class="cta-btn" target="_blank" rel="noopener noreferrer">✅ QUERO GARANTIR MEU KIT POR R$47</a>
       <p class="cta-sub">🔒 Pagamento seguro • Acesso imediato • Garantia de 7 dias</p>
+    </section>
+
+    <section class="depoimentos-carrossel" aria-label="Depoimentos de clientes">
+      <h2 class="depoimentos-carrossel-titulo">O que estão falando do nosso produto...</h2>
+      <div class="depoimentos-carrossel-area" role="region" aria-roledescription="carrossel" aria-label="Conversas de clientes">
+        <div class="depoimentos-carrossel-trilho">
+          <div class="depoimentos-carrossel-slide" role="group" aria-roledescription="slide" aria-label="1 de 3">
+            <img src="https://i.postimg.cc/CMfBPvjh/Conversa-de-vendas-com-resultado-incrivel.png" alt="Conversa de vendas com resultado incrível" loading="lazy" decoding="async" />
+          </div>
+          <div class="depoimentos-carrossel-slide" role="group" aria-roledescription="slide" aria-label="2 de 3">
+            <img src="https://i.postimg.cc/1z93yBnp/Conversa-Whats-App-sobre-kit-de-drinks.png" alt="Conversa no WhatsApp sobre o kit de drinks" loading="lazy" decoding="async" />
+          </div>
+          <div class="depoimentos-carrossel-slide" role="group" aria-roledescription="slide" aria-label="3 de 3">
+            <img src="https://i.postimg.cc/KzxBStFH/Conversa-de-Sucesso-com-Drinks.png" alt="Conversa de sucesso com drinks" loading="lazy" decoding="async" />
+          </div>
+        </div>
+        <button class="depoimentos-carrossel-btn anterior" type="button" aria-label="Depoimento anterior">‹</button>
+        <button class="depoimentos-carrossel-btn proximo" type="button" aria-label="Próximo depoimento">›</button>
+      </div>
+      <div class="depoimentos-carrossel-pontos" aria-label="Selecionar depoimento">
+        <button class="depoimentos-carrossel-ponto" type="button" aria-label="Mostrar depoimento 1" aria-current="true"></button>
+        <button class="depoimentos-carrossel-ponto" type="button" aria-label="Mostrar depoimento 2" aria-current="false"></button>
+        <button class="depoimentos-carrossel-ponto" type="button" aria-label="Mostrar depoimento 3" aria-current="false"></button>
+      </div>
     </section>
 
     <div class="divisor"></div>
@@ -420,6 +460,30 @@
 
       render();
       restartAuto();
+    }
+
+    const depoimentosCarrossel = $('.depoimentos-carrossel');
+    if (depoimentosCarrossel) {
+      const depoimentosTrilho = $('.depoimentos-carrossel-trilho', depoimentosCarrossel);
+      const depoimentosSlides = $$('.depoimentos-carrossel-slide', depoimentosCarrossel);
+      const depoimentosPontos = $$('.depoimentos-carrossel-ponto', depoimentosCarrossel);
+      const anteriorBtn = $('.depoimentos-carrossel-btn.anterior', depoimentosCarrossel);
+      const proximoBtn = $('.depoimentos-carrossel-btn.proximo', depoimentosCarrossel);
+      let depoimentoAtual = 0;
+
+      const mostrarDepoimento = (indice) => {
+        depoimentoAtual = (indice + depoimentosSlides.length) % depoimentosSlides.length;
+        depoimentosTrilho.style.transform = `translateX(-${depoimentoAtual * 100}%)`;
+        depoimentosPontos.forEach((ponto, i) => {
+          ponto.setAttribute('aria-current', String(i === depoimentoAtual));
+        });
+      };
+
+      anteriorBtn.addEventListener('click', () => mostrarDepoimento(depoimentoAtual - 1));
+      proximoBtn.addEventListener('click', () => mostrarDepoimento(depoimentoAtual + 1));
+      depoimentosPontos.forEach((ponto, i) => {
+        ponto.addEventListener('click', () => mostrarDepoimento(i));
+      });
     }
 
     const faqItems = $$('.faq-item');
